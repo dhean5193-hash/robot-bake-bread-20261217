@@ -1,17 +1,10 @@
-import fs from "node:fs";
-import path from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MAX_BYTES = 1_048_576;
-const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const srcPath = path.join(rootDir, "entry.jpg");
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const outPath = path.join(outDir, "entry.png");
+const here = dirname(fileURLToPath(import.meta.url));
+const source = join(here, "entry.jpg");
+const outPath = resolve(process.argv[2] || "out.jpg");
 
-const data = fs.readFileSync(srcPath);
-if (data.length === 0 || data.length > MAX_BYTES) {
-  throw new Error(`Invalid asset size: ${data.length} bytes (limit ${MAX_BYTES})`);
-}
-
-fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(outPath, data);
+mkdirSync(dirname(outPath), { recursive: true });
+writeFileSync(outPath, readFileSync(source));
